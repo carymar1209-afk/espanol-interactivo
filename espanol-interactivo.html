@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Español Interactivo</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f4f0;color:#1a1a1a;min-height:100vh}
+.topbar{background:#fff;border-bottom:1px solid #e8e6e0;padding:0 2rem;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.topbar-title{font-size:16px;font-weight:600;color:#1a1a1a}
+.topbar-sub{font-size:12px;color:#888;margin-top:1px}
+.score-pill{display:flex;align-items:center;gap:16px;font-size:13px;color:#555}
+.score-pill strong{color:#534AB7;font-size:15px;font-weight:600}
+.rank-btn{padding:6px 14px;border-radius:20px;border:1px solid #ddd;background:#fff;cursor:pointer;font-size:12px;color:#555;transition:all 0.15s}
+.rank-btn:hover{border-color:#534AB7;color:#534AB7}
+.main{max-width:900px;margin:0 auto;padding:2rem 1.5rem}
+.lvl-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.5rem}
+.lvl-btn{padding:7px 18px;border-radius:24px;border:1.5px solid #ddd;background:#fff;color:#555;cursor:pointer;font-size:13px;font-weight:500;transition:all 0.15s}
+.lvl-btn:hover{border-color:#534AB7;color:#534AB7}
+.lvl-btn.active{background:#534AB7;color:#fff;border-color:#534AB7}
+.games-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:1.5rem}
+.game-card{background:#fff;border:1.5px solid #e8e6e0;border-radius:16px;padding:1.25rem;cursor:pointer;transition:all 0.15s}
+.game-card:hover{border-color:#534AB7;transform:translateY(-2px);box-shadow:0 4px 16px rgba(83,74,183,0.1)}
+.game-card.sel{border-color:#534AB7;background:#f4f3fe}
+.g-icon{font-size:22px;margin-bottom:10px;color:#534AB7}
+.g-name{font-size:15px;font-weight:600;color:#1a1a1a;margin-bottom:4px}
+.g-desc{font-size:12px;color:#888;line-height:1.4;margin-bottom:8px}
+.g-tag{display:inline-block;font-size:10px;padding:3px 8px;border-radius:10px;background:#eeecfe;color:#534AB7;font-weight:500}
+.game-area{background:#fff;border:1.5px solid #e8e6e0;border-radius:16px;padding:1.5rem;min-height:320px}
+.placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;height:280px;gap:12px;color:#bbb}
+.placeholder svg{width:48px;height:48px;stroke:#ccc;fill:none}
+.placeholder p{font-size:14px;color:#999}
+.q-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.badge-lvl{font-size:11px;padding:4px 10px;border-radius:10px;background:#eaf3de;color:#3B6D11;font-weight:500}
+.badge-sc{font-size:13px;color:#888}
+.prog-wrap{height:5px;background:#f0eefc;border-radius:3px;margin-bottom:1.25rem}
+.prog{height:5px;background:linear-gradient(90deg,#534AB7,#7F77DD);border-radius:3px;transition:width 0.4s}
+.q-text{font-size:17px;font-weight:600;color:#1a1a1a;margin-bottom:1.25rem;line-height:1.5}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{padding:12px 16px;border-radius:10px;border:1.5px solid #e8e6e0;background:#fff;text-align:left;cursor:pointer;font-size:14px;color:#1a1a1a;transition:all 0.15s;font-family:inherit}
+.opt:hover:not(:disabled){background:#f4f3fe;border-color:#534AB7}
+.opt.ok{background:#eaf3de;border-color:#639922;color:#1a5c0a;font-weight:500}
+.opt.fail{background:#feeeee;border-color:#d44;color:#7a1a1a}
+.fb{margin-top:.875rem;padding:12px 14px;border-radius:10px;font-size:13px;line-height:1.6}
+.fb.ok{background:#eaf3de;color:#1a5c0a}
+.fb.fail{background:#feeeee;color:#7a1a1a}
+.next-btn,.restart-btn{margin-top:1rem;padding:10px 22px;background:#534AB7;color:#fff;border:none;border-radius:10px;cursor:pointer;font-size:14px;font-weight:500;font-family:inherit;transition:background 0.15s}
+.next-btn:hover,.restart-btn:hover{background:#3C3489}
+.check-btn{padding:10px 20px;background:#f5f4f0;border:1.5px solid #ddd;border-radius:10px;cursor:pointer;font-size:13px;color:#444;font-family:inherit;transition:all 0.15s}
+.check-btn:hover{border-color:#534AB7;color:#534AB7}
+.result-box{text-align:center;padding:2rem}
+.big-num{font-size:56px;font-weight:700;color:#534AB7}
+.result-box p{font-size:14px;color:#888;margin-top:8px}
+.mem-info{display:flex;gap:16px;margin-bottom:.875rem;font-size:13px;color:#888}
+.mem-info strong{color:#1a1a1a;font-weight:600}
+.mem-grid{display:grid;gap:9px}
+.mc{background:#534AB7;border-radius:10px;height:64px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;border:1.5px solid #3C3489;position:relative}
+.mc:hover:not(.flipped):not(.matched){background:#3C3489}
+.mc .cf{font-size:13px;font-weight:600;color:#fff;text-align:center;padding:6px;display:none;line-height:1.3}
+.mc.flipped{background:#f4f3fe;border-color:#534AB7}
+.mc.flipped .cf{display:block;color:#26215C}
+.mc.matched{background:#eaf3de;border-color:#639922}
+.mc.matched .cf{display:block;color:#1a5c0a}
+.mc .cb{font-size:20px;color:#fff;opacity:0.6}
+.mc.flipped .cb,.mc.matched .cb{display:none}
+.fill-inp,.dict-inp{width:100%;padding:11px 14px;border:1.5px solid #ddd;border-radius:10px;font-size:15px;color:#1a1a1a;background:#fff;margin-bottom:12px;font-family:inherit;transition:border 0.15s}
+.fill-inp:focus,.dict-inp:focus{outline:none;border-color:#534AB7}
+.hint{font-size:12px;color:#888;margin-bottom:.875rem;padding:8px 12px;background:#f5f4f0;border-radius:8px}
+.ord-words{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1rem}
+.ord-word{padding:8px 14px;border-radius:10px;border:1.5px solid #ddd;background:#fff;cursor:pointer;font-size:14px;color:#1a1a1a;transition:all 0.15s;font-family:inherit}
+.ord-word:hover{border-color:#534AB7;color:#534AB7}
+.ord-word.used{opacity:0.25;cursor:default;pointer-events:none}
+.ord-answer{min-height:48px;border:1.5px dashed #ccc;border-radius:10px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:7px;margin-bottom:1rem;background:#f9f8f5;align-items:center}
+.ord-chip{padding:6px 12px;border-radius:8px;background:#eeecfe;color:#26215C;font-size:13px;cursor:pointer;border:1px solid #AFA9EC;font-family:inherit}
+.ord-chip:hover{background:#CECBF6}
+.dial-scene{background:#f5f4f0;border-radius:10px;padding:12px 14px;margin-bottom:1rem;border-left:3px solid #534AB7}
+.dial-scene p{font-size:12px;color:#888;margin-bottom:3px}
+.dial-scene strong{font-size:13px;color:#1a1a1a}
+.dial-msgs{display:flex;flex-direction:column;gap:9px;margin-bottom:1rem}
+.dial-msg{padding:10px 14px;border-radius:10px;font-size:13px;max-width:82%;line-height:1.5}
+.dial-msg.a{background:#eeecfe;color:#26215C;align-self:flex-start}
+.dial-msg.b{background:#f5f4f0;color:#1a1a1a;align-self:flex-end;border:1px solid #e8e6e0}
+.dial-opts{display:flex;flex-direction:column;gap:8px}
+.dial-opt{padding:10px 14px;border-radius:10px;border:1.5px solid #e8e6e0;background:#fff;text-align:left;cursor:pointer;font-size:13px;color:#1a1a1a;transition:all 0.15s;font-family:inherit}
+.dial-opt:hover:not(:disabled){border-color:#534AB7;color:#534AB7}
+.dial-opt.ok{background:#eaf3de;border-color:#639922;color:#1a5c0a}
+.dial-opt.fail{background:#feeeee;border-color:#d44;color:#7a1a1a}
+.play-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;background:#534AB7;color:#fff;border:none;border-radius:10px;cursor:pointer;font-size:13px;font-weight:500;font-family:inherit;transition:background 0.15s;margin-right:8px;margin-bottom:1rem}
+.play-btn:hover{background:#3C3489}
+.play-btn.slow{background:#7F77DD}
+.ranking-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.4);display:flex;align-items:center;justify-content:center;z-index:200}
+.ranking-modal{background:#fff;border-radius:16px;padding:1.5rem;width:90%;max-width:480px;max-height:80vh;overflow-y:auto}
+.ranking-modal h3{font-size:18px;font-weight:600;margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center}
+.close-btn{background:none;border:none;font-size:20px;cursor:pointer;color:#888;padding:0}
+.ranking-table{width:100%;border-collapse:collapse;font-size:13px}
+.ranking-table th{text-align:left;padding:7px 8px;color:#888;font-weight:500;border-bottom:1px solid #eee}
+.ranking-table td{padding:9px 8px;border-bottom:1px solid #f0eeee;color:#1a1a1a}
+.ranking-table tr:first-child td{font-weight:600;color:#534AB7}
+.empty-rank{text-align:center;padding:2rem;color:#aaa;font-size:14px}
+.dict-reveal{margin-top:1rem;padding:12px;background:#f5f4f0;border-radius:10px;font-size:15px;font-weight:500;color:#534AB7;display:none;line-height:1.6}
+.btns-row{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:600px){
+  .topbar{padding:0 1rem}
+  .main{padding:1rem}
+  .games-grid{grid-template-columns:1fr 1fr}
+  .big-num{font-size:42px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <div class="topbar-title">Español interactivo</div>
+    <div class="topbar-sub">6 actividades · 5 niveles · para adultos</div>
+  </div>
+  <div class="score-pill">
+    <span>Sesión: <strong id="sessScore">0 pts</strong></span>
+    <span id="sessExInfo" style="font-size:12px;color:#aaa">0 ejercicios</span>
+    <button class="rank-btn" onclick="showRanking()">Ver ranking 📊</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="lvl-row" id="lvlRow">
+    <button class="lvl-btn active" onclick="setLevel('A1',this)">A1 — Principiante</button>
+    <button class="lvl-btn" onclick="setLevel('A2',this)">A2 — Básico</button>
+    <button class="lvl-btn" onclick="setLevel('B1',this)">B1 — Intermedio</button>
+    <button class="lvl-btn" onclick="setLevel('B2',this)">B2 — Avanzado</button>
+    <button class="lvl-btn" onclick="setLevel('C1',this)">C1 — Superior</button>
+  </div>
+
+  <div class="games-grid">
+    <div class="game-card" id="gc-quiz" onclick="pick('quiz')">
+      <div class="g-icon">❓</div>
+      <div class="g-name">Cuestionario</div>
+      <div class="g-desc">Opción múltiple con explicación gramatical</div>
+      <span class="g-tag">Gramática · Vocabulario</span>
+    </div>
+    <div class="game-card" id="gc-memory" onclick="pick('memory')">
+      <div class="g-icon">🃏</div>
+      <div class="g-name">Memoria</div>
+      <div class="g-desc">Empareja palabras con su traducción</div>
+      <span class="g-tag">Vocabulario</span>
+    </div>
+    <div class="game-card" id="gc-fill" onclick="pick('fill')">
+      <div class="g-icon">✏️</div>
+      <div class="g-name">Completa la frase</div>
+      <div class="g-desc">Escribe la palabra que falta</div>
+      <span class="g-tag">Conjugación</span>
+    </div>
+    <div class="game-card" id="gc-order" onclick="pick('order')">
+      <div class="g-icon">🔀</div>
+      <div class="g-name">Ordena la frase</div>
+      <div class="g-desc">Pon las palabras en el orden correcto</div>
+      <span class="g-tag">Sintaxis</span>
+    </div>
+    <div class="game-card" id="gc-dialog" onclick="pick('dialog')">
+      <div class="g-icon">💬</div>
+      <div class="g-name">Diálogo</div>
+      <div class="g-desc">Conversaciones situacionales reales</div>
+      <span class="g-tag">Comunicación</span>
+    </div>
+    <div class="game-card" id="gc-dictado" onclick="pick('dictado')">
+      <div class="g-icon">🎙️</div>
+      <div class="g-name">Dictado</div>
+      <div class="g-desc">Escucha y escribe lo que oyes</div>
+      <span class="g-tag">Comprensión oral</span>
+    </div>
+  </div>
+
+  <div class="game-area" id="gameArea">
+    <div class="placeholder">
+      <svg viewBox="0 0 48 48" stroke-width="1.5"><rect x="6" y="6" width="36" height="36" rx="6"/><path d="M16 24h16M24 16v16"/></svg>
+      <p>Selecciona un juego arriba para comenzar</p>
+    </div>
+  </div>
+</div>
+
+<div id="rankingOverlay" class="ranking-overlay" style="display:none" onclick="if(event.target===this)closeRanking()">
+  <div class="ranking-modal">
+    <h3>Historial de la sesión <button class="close-btn" onclick="closeRanking()">✕</button></h3>
+    <div id="rankingContent"></div>
+  </div>
+</div>
+
+<script>
+const DB = {
+  quiz:{
+    A1:[
+      {q:"¿Cómo se dice 'hello' en español?",opts:["Hola","Adiós","Gracias","Por favor"],a:0,exp:"'Hola' es el saludo más común en español, equivalente a 'hello'."},
+      {q:"¿Cuál es el artículo correcto para 'libro'?",opts:["la libro","el libro","los libro","un libra"],a:1,exp:"'Libro' es masculino → 'el libro'. Los sustantivos masculinos llevan 'el/un'."},
+      {q:"Mi nombre ____ Carlos.",opts:["soy","es","son","eres"],a:1,exp:"Con 'mi nombre' se usa 'es' (3ª persona singular de 'ser')."},
+      {q:"¿Cómo se dice 'goodbye'?",opts:["Hola","Gracias","Adiós","Buenas"],a:2,exp:"'Adiós' equivale a 'goodbye'. También puedes decir 'hasta luego' o 'chao'."},
+      {q:"Yo ____ estudiante.",opts:["eres","soy","es","somos"],a:1,exp:"'Yo soy' es la 1ª persona singular de 'ser'."},
+      {q:"¿Qué significa 'agua'?",opts:["Fire","Earth","Water","Air"],a:2,exp:"'Agua' = water. Es femenino pero usa 'el' en singular: el agua fría."},
+      {q:"Ellos ____ tres hermanos.",opts:["tiene","tengo","tienen","tienes"],a:2,exp:"'Ellos tienen' → 3ª pers. plural de 'tener'."}
+    ],
+    A2:[
+      {q:"Ella ____ al trabajo todos los días.",opts:["va","voy","van","vamos"],a:0,exp:"'Ella va' → 3ª pers. sing. de 'ir'. Yo voy, tú vas, él/ella va."},
+      {q:"¿Cuál es el pretérito de 'comer' (yo)?",opts:["comí","comió","comía","como"],a:0,exp:"Pretérito indefinido de 'yo comer': comí. Patrón -er: comí, comiste, comió…"},
+      {q:"¿Qué significa 'madrugada'?",opts:["Tarde","Madrugada (1-5am)","Mediodía","Noche"],a:1,exp:"'Madrugada' es la franja entre medianoche y el amanecer (aprox. 1–5am)."},
+      {q:"Ellos ____ estudiando ahora.",opts:["están","son","es","estoy"],a:0,exp:"El gerundio usa 'estar'. Ellos están (3ª pers. plural de estar)."},
+      {q:"Necesito ____ pasaporte.",opts:["un","una","el","unos"],a:0,exp:"'Pasaporte' es masculino singular → artículo indefinido 'un'."},
+      {q:"Ayer ____ mucho frío.",opts:["hacía","hizo","hace","haría"],a:1,exp:"'Ayer' indica pasado puntual → pretérito indefinido 'hizo'."},
+      {q:"¿Cuándo se usa 'ser'?",opts:["Estados temporales","Origen y profesión","Emociones","Ubicación"],a:1,exp:"'Ser' expresa origen, profesión, identidad. 'Estar' expresa estados temporales y ubicación."}
+    ],
+    B1:[
+      {q:"Si tuviera tiempo, ____ más.",opts:["estudiaría","estudié","estudio","estudie"],a:0,exp:"Si + imperfecto subjuntivo → condicional simple. 'Tuviera' → 'estudiaría'."},
+      {q:"¿Cuál es el subjuntivo de 'hablar' (él)?",opts:["habla","hablé","hable","hablaría"],a:2,exp:"Presente subjuntivo: hable. Hablar → hable, comer → coma."},
+      {q:"El informe fue ____ por el director.",opts:["firmado","firmando","firmar","firma"],a:0,exp:"Voz pasiva: ser + participio. 'Firmado' concuerda con 'el informe' (masc. sing.)."},
+      {q:"Llevan tres horas ____ la presentación.",opts:["preparar","preparando","preparado","preparan"],a:1,exp:"'Llevar + gerundio' = acción continua en curso."},
+      {q:"Aunque ____ cansada, terminó el proyecto.",opts:["estaba","estuvo","estará","está"],a:0,exp:"Con 'aunque' + hecho real en pasado → imperfecto indicativo."},
+      {q:"¿Para qué sirve el imperfecto?",opts:["Acción puntual pasada","Hábito o descripción pasada","Futuro hipotético","Mandatos"],a:1,exp:"El imperfecto describe hábitos pasados o pinta el fondo de una historia."},
+      {q:"Espero que tú ____ mañana.",opts:["vengas","vendrás","viene","viniste"],a:0,exp:"'Esperar que' + subjuntivo presente (tú): vengas."}
+    ],
+    B2:[
+      {q:"¿Cuál connota movimiento físico más específico?",opts:["Son idénticos","Veloz","Rápido","Depende"],a:1,exp:"'Veloz' evoca rapidez de desplazamiento físico. 'Rápido' es más general y coloquial."},
+      {q:"El gerente insistió en que el equipo ____ el plazo.",opts:["cumpliera","cumple","cumplirá","cumplió"],a:0,exp:"Verbo de influencia en pasado + que → imperfecto subjuntivo: cumpliera."},
+      {q:"¿Cuál es el uso correcto de 'sino que'?",opts:["No vine, sino que llamé.","No vine sino María.","Sino que va solo.","Sino que es tarde."],a:0,exp:"'Sino que' + cláusula verbal. 'Sino' (sin 'que') reemplaza un sustantivo."},
+      {q:"'Haber de' + infinitivo expresa:",opts:["Posibilidad","Obligación o probabilidad","Duda","Cortesía"],a:1,exp:"'Haber de + inf.' indica obligación o probabilidad."},
+      {q:"¿Cuándo va 'cuando' + indicativo?",opts:["Futuro","Pasado/presente habitual","Hipótesis","Siempre subj."],a:1,exp:"Cuando + pasado/presente habitual → indicativo. Para futuro → subjuntivo."},
+      {q:"¿Qué expresa 'se me olvidó'?",opts:["Voz pasiva","Dativo ético","Construcción involuntaria","Imperativo"],a:2,exp:"'Se + dativo + verbo' expresa acción involuntaria: se me olvidó, se le cayó."},
+      {q:"¿Cuál es más formal?",opts:["'Hacer una pregunta'","'Formular una pregunta'","Son iguales","Ninguna"],a:1,exp:"'Formular' es de registro culto, preferido en textos académicos y discurso formal."}
+    ],
+    C1:[
+      {q:"¿Cuál es el matiz de 'albergar esperanzas'?",opts:["Muchas esperanzas","Guardarlas íntimamente","Perder la esperanza","Transmitirla"],a:1,exp:"'Albergar' implica contener dentro de uno mismo. Matiz de intimidad y reserva."},
+      {q:"El pluscuamperfecto de subjuntivo se usa para:",opts:["Hipótesis presente","Condición irreal en el pasado","Mandato formal","Probabilidad futura"],a:1,exp:"'Si hubiera sabido, habría actuado diferente.' Condición imposible ya en el pasado."},
+      {q:"¿En qué registro es preferible 'cabe' a 'es posible'?",opts:["Oral coloquial","Formal/académico","Literario solo","Son intercambiables"],a:1,exp:"'Cabe señalar que...' es propio de textos académicos y periodísticos de alto registro."},
+      {q:"'Andar + gerundio' indica:",opts:["Acción puntual","Acción habitual o dispersa","Acción completada","Mandato suavizado"],a:1,exp:"'Anda diciendo por ahí…' = acción repetitiva, difusa, continua en el tiempo."},
+      {q:"Ante cifras, ¿'más que' o 'más de'?",opts:["Más que","Más de","Ambas","Ninguna"],a:1,exp:"Ante cantidades: 'más de cien personas'. 'Más que' es comparativo."},
+      {q:"¿Qué es una 'perífrasis verbal'?",opts:["Verbo + adjetivo","Auxiliar + infinitivo/gerundio/participio","Dos sustantivos","Locución adverbial"],a:1,exp:"Perífrasis = auxiliar + forma no personal. Ej: hay que estudiar, sigue trabajando."},
+      {q:"El 'dequeísmo' consiste en:",opts:["Omitir 'que'","Añadir 'de que' donde solo va 'que'","Usar 'de' sin 'que'","Repetir 'que'"],a:1,exp:"'Pienso de que tienes razón' (incorrecto). Lo correcto: 'Pienso que tienes razón'."}
+    ]
+  },
+  memory:{
+    A1:[["hola","olá"],["casa","casa"],["agua","água"],["libro","livro"],["gato","gato"],["perro","cachorro"]],
+    A2:[["ayer","ontem"],["ciudad","cidade"],["trabajo","trabalho"],["dinero","dinheiro"],["viaje","viagem"],["amigo","amigo"]],
+    B1:[["aunque","embora / apesar de"],["sin embargo","no entanto"],["plazo","prazo"],["lograr","conseguir"],["acuerdo","acordo"],["reunión","reunião"]],
+    B2:[["albergar","abrigar"],["conllevar","implicar / acarretar"],["matiz","matiz / nuance"],["índole","índole / natureza"],["valerse","valer-se"],["cabe","cabe / é cabível"]],
+    C1:[["idiosincrasia","idiossincrasia"],["perífrasis","perífrase"],["pluscuamperfecto","mais-que-perfeito"],["registro","registro / nível de linguagem"],["acepción","acepção"],["dequeísmo","dequeísmo"]]
+  },
+  fill:{
+    A1:[
+      {s:"Buenos días, ¿cómo ___ usted?",a:"está",h:"3ª pers. singular de 'estar' (formal)"},
+      {s:"Yo ___ español todos los días.",a:"estudio",h:"1ª pers. sing. de 'estudiar' (presente)"},
+      {s:"Me llamo Ana y ___ de México.",a:"soy",h:"Origen → verbo 'ser'"},
+      {s:"El café ___ muy caliente.",a:"está",h:"Estado temporal → 'estar'"},
+      {s:"¿Cuántos ___ tienes?",a:"años",h:"Edad (age)"},
+      {s:"Nosotros ___ en Madrid.",a:"vivimos",h:"1ª pers. plural de 'vivir' (presente)"},
+      {s:"Ellos ___ tres hermanos.",a:"tienen",h:"3ª pers. plural de 'tener'"}
+    ],
+    A2:[
+      {s:"Ayer ___ al supermercado con mi familia.",a:"fui",h:"Pretérito de 'ir' (1ª persona)"},
+      {s:"El avión ___ a las ocho de la mañana.",a:"sale",h:"Presente de 'salir' para horarios"},
+      {s:"Llevamos dos años ___ en esta empresa.",a:"trabajando",h:"Llevar + gerundio"},
+      {s:"Necesito que ___ el informe antes del lunes.",a:"entregues",h:"Subjuntivo pres. (tú) de 'entregar'"},
+      {s:"¿Me ___ ayudar con esto, por favor?",a:"puede",h:"3ª persona de 'poder' (cortesía formal)"},
+      {s:"Ellos ___ viviendo en España desde 2020.",a:"están",h:"Estar + gerundio (acción en curso)"},
+      {s:"Yo ___ el correo cada mañana.",a:"reviso",h:"1ª pers. sing. de 'revisar' (habitual)"}
+    ],
+    B1:[
+      {s:"Si ___ más dinero, viajaría por el mundo.",a:"tuviera",h:"Imperfecto subjuntivo de 'tener'"},
+      {s:"El proyecto fue ___ por todos los miembros.",a:"aprobado",h:"Participio pasado (voz pasiva)"},
+      {s:"Te llamo cuando ___ al aeropuerto.",a:"llegue",h:"Subjuntivo para acciones futuras con 'cuando'"},
+      {s:"Aunque ___ cansado, siguió trabajando.",a:"estaba",h:"Imperfecto indicativo (hecho real)"},
+      {s:"Espero que el cliente ___ satisfecho.",a:"esté",h:"Subjuntivo pres. (él) de 'estar'"},
+      {s:"___ tres horas esperando en el aeropuerto.",a:"Llevaba",h:"Imperfecto de 'llevar' + gerundio"},
+      {s:"No creo que ___ tiempo para revisarlo.",a:"haya",h:"Subjuntivo pres. de 'haber'"}
+    ],
+    B2:[
+      {s:"El informe ___ señalar las principales deficiencias.",a:"debería",h:"Condicional de 'deber' (recomendación)"},
+      {s:"No es que no quiera, ___ que no puedo.",a:"sino",h:"Conjunción adversativa con cláusula verbal"},
+      {s:"Cabe ___ que los resultados fueron satisfactorios.",a:"destacar",h:"Cabe + infinitivo (registro formal)"},
+      {s:"Para cuando ___ los datos, ya habremos decidido.",a:"lleguen",h:"Subjuntivo futuro con 'cuando'"},
+      {s:"El documento ___ de ser revisado antes de publicarlo.",a:"ha",h:"Haber de + infinitivo (obligación)"},
+      {s:"La propuesta fue bien acogida, ___ las críticas iniciales.",a:"pese a",h:"Locución concesiva formal"},
+      {s:"Se ___ más de quinientas personas al evento.",a:"esperan",h:"'Se espera' impersonal concordado"}
+    ],
+    C1:[
+      {s:"De ___ sabido antes, no habría cometido ese error.",a:"haberlo",h:"Cond. irreal pasado: de + haber + participio"},
+      {s:"El fenómeno ___ características de ambas corrientes.",a:"aúna",h:"3ª pers. de 'aunar' (to unite/combine)"},
+      {s:"___ la complejidad del asunto, se aplazó la votación.",a:"Dada",h:"Participio absoluto femenino de 'dar'"},
+      {s:"Anda ___ que consiguió el ascenso.",a:"diciendo",h:"Andar + gerundio (acción habitual/difusa)"},
+      {s:"No cabe ___ que el mercado ha cambiado.",a:"duda",h:"'No cabe duda de que' = there is no doubt that"},
+      {s:"El texto ___ una revisión exhaustiva antes de publicarse.",a:"requiere",h:"'Requerir' = to require (registro formal)"},
+      {s:"Huelga ___ que la transparencia es fundamental.",a:"decir",h:"'Huelga decir' = it goes without saying"}
+    ]
+  },
+  order:{
+    A1:[
+      {words:["soy","Yo","estudiante","de","español"],ans:"Yo soy estudiante de español"},
+      {words:["café","El","muy","caliente","está"],ans:"El café está muy caliente"},
+      {words:["llamo","Me","Ana","y","soy","mexicana"],ans:"Me llamo Ana y soy mexicana"},
+      {words:["tienes","¿Cuántos","años","?"],ans:"¿Cuántos años tienes?"},
+      {words:["vivo","en","Madrid","Yo"],ans:"Yo vivo en Madrid"},
+    ],
+    A2:[
+      {words:["al","Ayer","supermercado","fui"],ans:"Ayer fui al supermercado"},
+      {words:["sale","El","avión","las","a","ocho"],ans:"El avión sale a las ocho"},
+      {words:["en","Llevo","viviendo","España","dos","años"],ans:"Llevo dos años viviendo en España"},
+      {words:["¿Me","ayudar","con","puede","esto","?"],ans:"¿Me puede ayudar con esto?"},
+      {words:["correo","el","reviso","mañana","cada","Yo"],ans:"Yo reviso el correo cada mañana"},
+    ],
+    B1:[
+      {words:["tiempo","Si","más","tuviera","viajaría"],ans:"Si tuviera más tiempo viajaría"},
+      {words:["fue","El","aprobado","proyecto","por","todos"],ans:"El proyecto fue aprobado por todos"},
+      {words:["llegue","llamo","cuando","Te","al","aeropuerto"],ans:"Te llamo cuando llegue al aeropuerto"},
+      {words:["cansado","Aunque","siguió","estaba","trabajando"],ans:"Aunque estaba cansado siguió trabajando"},
+      {words:["haya","creo","tiempo","No","que"],ans:"No creo que haya tiempo"},
+    ],
+    B2:[
+      {words:["señalar","Cabe","deficiencias","principales","las"],ans:"Cabe señalar las principales deficiencias"},
+      {words:["que","No","quiera","sino","no","es","puedo","que"],ans:"No es que no quiera sino que no puedo"},
+      {words:["lleguen","cuando","habremos","Para","datos","los","decidido","ya"],ans:"Para cuando lleguen los datos ya habremos decidido"},
+      {words:["ha","revisado","ser","El","de","documento"],ans:"El documento ha de ser revisado"},
+      {words:["pese","acogida","fue","La","bien","propuesta","iniciales","a","críticas","las"],ans:"La propuesta fue bien acogida pese a las críticas iniciales"},
+    ],
+    C1:[
+      {words:["sabido","De","haberlo","cometido","ese","no","habría","antes","error"],ans:"De haberlo sabido antes no habría cometido ese error"},
+      {words:["duda","cabe","ha","que","No","cambiado","el","mercado"],ans:"No cabe duda que el mercado ha cambiado"},
+      {words:["complejidad","Dada","aplazó","la","se","votación","la","del","asunto"],ans:"Dada la complejidad del asunto se aplazó la votación"},
+      {words:["decir","transparencia","la","fundamental","Huelga","que","es"],ans:"Huelga decir que la transparencia es fundamental"},
+      {words:["requiere","exhaustiva","revisión","texto","El","una"],ans:"El texto requiere una revisión exhaustiva"},
+    ]
+  },
+  dialog:{
+    A1:{scene:"En un café",ctx:"Eres el cliente. El camarero te habla.",turns:[
+      {speaker:"Camarero",msg:"¡Buenos días! ¿Qué desea tomar?",opts:["Buenos días. Un café con leche, por favor.","Hola. Dame un café.","Quiero café."],ok:0,exp:"La opción A es la más cortés. 'Por favor' es esencial en situaciones de servicio."},
+      {speaker:"Camarero",msg:"¿Solo o con leche?",opts:["Con leche, gracias.","Leche.","No sé."],ok:0,exp:"Respuesta completa y educada. Incluir 'gracias' al confirmar un pedido es natural en español."},
+      {speaker:"Camarero",msg:"¿Algo más?",opts:["No, gracias. ¿Cuánto es?","Nada.","No quiero nada más."],ok:0,exp:"'No, gracias' es la forma más cortés de declinar. Añadir '¿Cuánto es?' muestra naturalidad."}
+    ]},
+    A2:{scene:"En el aeropuerto",ctx:"Llegas al mostrador de check-in.",turns:[
+      {speaker:"Agente",msg:"Buenos días. ¿Su pasaporte y reserva, por favor?",opts:["Aquí tiene. Vuelo Madrid-Londres de las 10h.","Toma, el vuelo es a Londres.","Sí, aquí."],ok:0,exp:"La opción A aporta información útil con el registro apropiado ('aquí tiene' en lugar de 'toma')."},
+      {speaker:"Agente",msg:"¿Factura alguna maleta?",opts:["Sí, una de 23 kg. ¿Tiene cargo extra?","Una maleta.","Sí, facturo."],ok:0,exp:"Dar el peso y preguntar por cargos extra muestra vocabulario de viaje esencial."},
+      {speaker:"Agente",msg:"Perfecto. Su asiento es el 14C. Puerta B7.",opts:["Gracias. ¿A qué hora cierra la puerta?","Ok.","Entendido."],ok:0,exp:"Confirmar y hacer una pregunta relevante es la respuesta más comunicativa y natural."}
+    ]},
+    B1:{scene:"Reunión de trabajo",ctx:"Presentas resultados trimestrales a tu equipo.",turns:[
+      {speaker:"Jefa",msg:"¿Cómo van las ventas este trimestre?",opts:["Hemos superado el objetivo en un 12%. Quería compartir el desglose.","Bien, subieron.","Las ventas están subiendo mucho."],ok:0,exp:"La opción A usa datos concretos y vocabulario profesional: 'desglose', 'objetivo'."},
+      {speaker:"Colega",msg:"¿Qué factores lo explican?",opts:["Principalmente la campaña digital y la apertura de dos nuevos mercados.","El marketing.","Varias cosas."],ok:0,exp:"Una respuesta específica y estructurada demuestra dominio comunicativo en contextos laborales."},
+      {speaker:"Jefa",msg:"¿Cuál es la propuesta para el próximo trimestre?",opts:["Propongo mantener la inversión en digital y explorar el mercado latinoamericano.","Más marketing.","Seguir igual."],ok:0,exp:"'Propongo' + infinitivo es la estructura formal correcta para sugerencias en reuniones."}
+    ]},
+    B2:{scene:"Negociación con proveedor",ctx:"Estás negociando términos de contrato.",turns:[
+      {speaker:"Proveedor",msg:"El precio por unidad sería de 45 euros.",opts:["Entendemos el valor del producto. No obstante, nuestro presupuesto contempla un máximo de 38 euros. ¿Hay margen?","Es muy caro.","¿Puede bajar el precio?"],ok:0,exp:"Reconocer el valor antes de negociar es clave. 'No obstante' y 'contempla' son de registro formal."},
+      {speaker:"Proveedor",msg:"Podríamos llegar a 41 si el pedido supera las 500 unidades.",opts:["Podríamos comprometernos a 500 unidades si se garantiza entrega en 15 días.","Bien, pero 41 sigue siendo mucho.","Está bien, acepto."],ok:0,exp:"Contraoferta con condición. 'Comprometernos' y 'garantiza' son verbos clave en contratos."},
+      {speaker:"Proveedor",msg:"Podemos garantizar 20 días hábiles.",opts:["Necesitamos revisarlo con el equipo. ¿Podría enviarnos la propuesta por escrito?","Ok.","20 días es mucho."],ok:0,exp:"Pedir tiempo y documentación por escrito es una práctica profesional estándar."}
+    ]},
+    C1:{scene:"Conferencia académica",ctx:"Presentas tu investigación y recibes preguntas.",turns:[
+      {speaker:"Moderador",msg:"¿En qué medida sus hallazgos cuestionan el paradigma dominante?",opts:["Los datos apuntan a una revisión parcial del modelo. No se trata de refutarlo sino de matizarlo a la luz de variables subestimadas.","Lo cuestionan bastante.","Los resultados son diferentes a lo esperado."],ok:0,exp:"Lenguaje académico preciso: 'apuntan a', 'a la luz de', 'subestimadas'. La distinción entre refutar y matizar es clave."},
+      {speaker:"Investigador",msg:"¿Cómo justifica el tamaño muestral?",opts:["La muestra responde a criterios de saturación teórica. Priorizamos la profundidad analítica sobre la representatividad estadística.","Es suficiente para el estudio.","Fue lo que pudimos conseguir."],ok:0,exp:"'Saturación teórica' y 'representatividad estadística' son conceptos metodológicos esenciales."},
+      {speaker:"Moderador",msg:"¿Qué líneas de investigación abre este trabajo?",opts:["Cabe explorar la replicabilidad en contextos interculturales y las implicaciones para la política pública.","Hay más cosas que investigar.","Se puede seguir estudiando el tema."],ok:0,exp:"'Cabe explorar', 'replicabilidad', 'implicaciones para la política pública' son propias del discurso académico avanzado."}
+    ]}
+  },
+  dictado:{
+    A1:["Hola, me llamo Ana y soy de México.","El agua está muy fría hoy.","Yo estudio español todos los días.","Buenos días, ¿cómo está usted?","El gato y el perro son amigos."],
+    A2:["Ayer fui al supermercado con mi familia.","El avión sale a las ocho de la mañana.","Necesito ayuda con este formulario, por favor.","Llevo dos años trabajando en esta empresa.","¿Cuánto cuesta el billete de tren a Barcelona?"],
+    B1:["Si tuviera más tiempo, estudiaría todos los días.","El proyecto fue aprobado por todos los miembros del equipo.","Aunque estaba cansado, siguió trabajando hasta tarde.","Espero que el cliente quede satisfecho con la propuesta.","No creo que haya tiempo suficiente para revisarlo."],
+    B2:["Cabe señalar que los resultados superaron las expectativas iniciales.","No es que no quiera participar, sino que no puedo en este momento.","La propuesta fue bien acogida pese a las críticas iniciales del comité.","Para cuando lleguen los datos, ya habremos tomado la decisión final.","El documento ha de ser revisado exhaustivamente antes de su publicación."],
+    C1:["De haberlo sabido antes, no habría cometido ese error metodológico.","Huelga decir que la transparencia es fundamental en cualquier investigación.","Dada la complejidad del asunto, se decidió aplazar la votación indefinidamente.","El fenómeno aúna características propias de ambas corrientes literarias contemporáneas.","No cabe duda de que el mercado ha experimentado una transformación estructural profunda."]
+  }
+};
+
+let curLevel='A1', curGame=null;
+let sessScore=0, sessExercises=0, sessHistory=[];
+let qIdx=0,qScore=0,qData=[],qAnswered=false;
+let mCards=[],mFlipped=[],mMatched=0,mMoves=0;
+let fIdx=0,fScore=0,fData=[],fAnswered=false;
+let oIdx=0,oScore=0,oData=[],oAnswer=[],oAnswered=false;
+let dTurn=0,dData=null,dScore=0;
+let dictIdx=0,dictScore=0,dictData=[],dictAnswered=false;
+
+function setLevel(lvl,btn){
+  curLevel=lvl;
+  document.querySelectorAll('.lvl-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(curGame) pick(curGame);
+}
+
+function pick(game){
+  curGame=game;
+  document.querySelectorAll('.game-card').forEach(c=>c.classList.remove('sel'));
+  const el=document.getElementById('gc-'+game);
+  if(el) el.classList.add('sel');
+  if(game==='quiz') startQuiz();
+  else if(game==='memory') startMemory();
+  else if(game==='fill') startFill();
+  else if(game==='order') startOrder();
+  else if(game==='dialog') startDialog();
+  else if(game==='dictado') startDictado();
+}
+
+function addScore(pts,game,level){
+  sessScore+=pts; sessExercises++;
+  sessHistory.push({game,level,pts,time:new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})});
+  document.getElementById('sessScore').textContent=sessScore+' pts';
+  document.getElementById('sessExInfo').textContent=sessExercises+' ejercicio'+(sessExercises!==1?'s':'');
+}
+
+function showRanking(){
+  const overlay=document.getElementById('rankingOverlay');
+  const content=document.getElementById('rankingContent');
+  if(!sessHistory.length){
+    content.innerHTML='<div class="empty-rank">Completa ejercicios para ver tu historial aquí.</div>';
+  } else {
+    const rows=sessHistory.map((h,i)=>`<tr><td>${i===0?'🥇':i===1?'🥈':i===2?'🥉':'·'} ${i+1}</td><td>${h.game}</td><td>${h.level}</td><td><strong>+${h.pts}</strong></td><td>${h.time}</td></tr>`).join('');
+    content.innerHTML=`<p style="font-size:13px;color:#888;margin-bottom:1rem">Total acumulado: <strong style="color:#534AB7;font-size:15px">${sessScore} pts</strong></p>
+    <table class="ranking-table"><thead><tr><th>#</th><th>Juego</th><th>Nivel</th><th>Puntos</th><th>Hora</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+  overlay.style.display='flex';
+}
+function closeRanking(){document.getElementById('rankingOverlay').style.display='none';}
+
+function startQuiz(){
+  qData=[...DB.quiz[curLevel]].sort(()=>Math.random()-0.5);
+  qIdx=0;qScore=0;qAnswered=false;renderQuiz();
+}
+function renderQuiz(){
+  if(qIdx>=qData.length){renderQuizResult();return;}
+  const d=qData[qIdx],pct=Math.round(qIdx/qData.length*100);
+  const opts=d.opts.map((o,i)=>`<button class="opt" onclick="ansQ(${i})" id="o${i}">${o}</button>`).join('');
+  document.getElementById('gameArea').innerHTML=`
+    <div class="q-head"><span class="badge-lvl">Nivel ${curLevel}</span><span class="badge-sc">⭐ ${qScore} / ${qData.length}</span></div>
+    <div class="prog-wrap"><div class="prog" style="width:${pct}%"></div></div>
+    <div class="q-text">${qIdx+1}. ${d.q}</div>
+    <div class="opts">${opts}</div>
+    <div id="fb"></div><div id="nw"></div>`;
+}
+function ansQ(i){
+  if(qAnswered)return;qAnswered=true;
+  const d=qData[qIdx];
+  document.querySelectorAll('.opt').forEach((b,idx)=>{b.disabled=true;if(idx===d.a)b.classList.add('ok');else if(idx===i)b.classList.add('fail');});
+  const ok=i===d.a;if(ok)qScore++;
+  document.getElementById('fb').innerHTML=`<div class="fb ${ok?'ok':'fail'}"><strong>${ok?'¡Correcto!':'No exactamente.'}</strong> ${d.exp}</div>`;
+  document.getElementById('nw').innerHTML=`<button class="next-btn" onclick="nextQ()">Siguiente →</button>`;
+}
+function nextQ(){qIdx++;qAnswered=false;renderQuiz();}
+function renderQuizResult(){
+  const pct=Math.round(qScore/qData.length*100),pts=qScore*10;addScore(pts,'Quiz',curLevel);
+  const msg=pct>=80?'¡Excelente trabajo!':pct>=50?'Buen intento, sigue practicando.':'Repasa el material e inténtalo de nuevo.';
+  document.getElementById('gameArea').innerHTML=`<div class="result-box"><div class="big-num">${pct}%</div><p>${qScore} de ${qData.length} correctas · +${pts} pts</p><p style="margin-top:8px;color:#444">${msg}</p><button class="restart-btn" onclick="startQuiz()">🔄 Jugar de nuevo</button></div>`;
+}
+
+function startMemory(){
+  const pairs=DB.memory[curLevel];
+  let cards=[];
+  pairs.forEach(([a,b])=>{cards.push({text:a,pair:a+b,type:'w'});cards.push({text:b,pair:a+b,type:'t'});});
+  cards.sort(()=>Math.random()-0.5);
+  mCards=cards;mFlipped=[];mMatched=0;mMoves=0;renderMemory();
+}
+function renderMemory(){
+  const g=mCards.map((c,i)=>`<div class="mc ${c.matched?'matched':c.flipped?'flipped':''}" id="mc${i}" onclick="flipM(${i})"><span class="cb">?</span><span class="cf">${c.text}</span></div>`).join('');
+  document.getElementById('gameArea').innerHTML=`<div class="mem-info"><span>Pares encontrados: <strong>${mMatched}/${mCards.length/2}</strong></span><span>Intentos: <strong>${mMoves}</strong></span></div>
+  <div class="mem-grid" style="grid-template-columns:repeat(4,1fr)">${g}</div>
+  <div id="mm" style="margin-top:.75rem;font-size:13px;color:#888;min-height:20px"></div>`;
+}
+function flipM(i){
+  const c=mCards[i];
+  if(c.matched||c.flipped||mFlipped.length>=2)return;
+  c.flipped=true;
+  const el=document.getElementById('mc'+i);
+  el.classList.add('flipped');el.querySelector('.cf').style.display='block';el.querySelector('.cb').style.display='none';
+  mFlipped.push(i);
+  if(mFlipped.length===2){
+    mMoves++;
+    const [a,b]=mFlipped;
+    if(mCards[a].pair===mCards[b].pair&&mCards[a].type!==mCards[b].type){
+      mCards[a].matched=mCards[b].matched=true;mMatched++;
+      document.getElementById('mc'+a).classList.replace('flipped','matched');
+      document.getElementById('mc'+b).classList.replace('flipped','matched');
+      mFlipped=[];
+      if(mMatched===mCards.length/2){
+        const pts=Math.max(10,60-mMoves*2);addScore(pts,'Memoria',curLevel);
+        document.getElementById('mm').innerHTML=`<strong style="color:#1a5c0a">¡Completado en ${mMoves} intentos! +${pts} pts</strong> <button class="restart-btn" style="display:inline-block;margin-left:10px;margin-top:0;padding:7px 14px;font-size:12px" onclick="startMemory()">🔄 De nuevo</button>`;
+      }
+    } else {
+      document.getElementById('mm').textContent='No coinciden, inténtalo de nuevo...';
+      setTimeout(()=>{
+        mCards[a].flipped=mCards[b].flipped=false;
+        [a,b].forEach(x=>{const el=document.getElementById('mc'+x);el.classList.remove('flipped');el.querySelector('.cf').style.display='none';el.querySelector('.cb').style.display='';});
+        mFlipped=[];if(document.getElementById('mm'))document.getElementById('mm').textContent='';
+      },900);
+    }
+  }
+}
+
+function startFill(){
+  fData=[...DB.fill[curLevel]].sort(()=>Math.random()-0.5);
+  fIdx=0;fScore=0;fAnswered=false;renderFill();
+}
+function renderFill(){
+  if(fIdx>=fData.length){renderFillResult();return;}
+  const d=fData[fIdx],pct=Math.round(fIdx/fData.length*100);
+  const disp=d.s.replace('___','<strong style="color:#534AB7">___</strong>');
+  document.getElementById('gameArea').innerHTML=`
+    <div class="q-head"><span class="badge-lvl">Nivel ${curLevel}</span><span class="badge-sc">${fScore}/${fData.length}</span></div>
+    <div class="prog-wrap"><div class="prog" style="width:${pct}%"></div></div>
+    <div class="q-text">${disp}</div>
+    <div class="hint">💡 Pista: ${d.h}</div>
+    <input class="fill-inp" id="fi" placeholder="Escribe la palabra que falta..." autocomplete="off" onkeydown="if(event.key==='Enter')checkFill()">
+    <div class="btns-row"><button class="next-btn" onclick="checkFill()">Comprobar</button></div>
+    <div id="ffb"></div><div id="fn"></div>`;
+  document.getElementById('fi').focus();
+}
+function checkFill(){
+  if(fAnswered)return;fAnswered=true;
+  const val=document.getElementById('fi').value.trim().toLowerCase();
+  const ans=fData[fIdx].a.toLowerCase();
+  document.getElementById('fi').disabled=true;
+  const ok=val===ans||val===ans.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  if(ok)fScore++;
+  const full=fData[fIdx].s.replace('___',`<strong>${fData[fIdx].a}</strong>`);
+  document.getElementById('ffb').innerHTML=`<div class="fb ${ok?'ok':'fail'}"><strong>${ok?'¡Perfecto!':'Respuesta correcta: '+fData[fIdx].a}</strong><br>${full}</div>`;
+  document.getElementById('fn').innerHTML=`<button class="next-btn" onclick="nextFill()">Siguiente →</button>`;
+}
+function nextFill(){fIdx++;fAnswered=false;renderFill();}
+function renderFillResult(){
+  const pct=Math.round(fScore/fData.length*100),pts=fScore*10;addScore(pts,'Completar',curLevel);
+  document.getElementById('gameArea').innerHTML=`<div class="result-box"><div class="big-num">${pct}%</div><p>${fScore} de ${fData.length} correctas · +${pts} pts</p><button class="restart-btn" onclick="startFill()">🔄 De nuevo</button></div>`;
+}
+
+function startOrder(){
+  oData=[...DB.order[curLevel]].sort(()=>Math.random()-0.5);
+  oIdx=0;oScore=0;oAnswered=false;renderOrder();
+}
+function renderOrder(){
+  if(oIdx>=oData.length){renderOrderResult();return;}
+  const d=oData[oIdx],pct=Math.round(oIdx/oData.length*100);
+  const shuffled=[...d.words].sort(()=>Math.random()-0.5);
+  oAnswer=[];
+  const wordBtns=shuffled.map((w,i)=>`<button class="ord-word" id="ow${i}" onclick="addWord('${w}',${i})">${w}</button>`).join('');
+  document.getElementById('gameArea').innerHTML=`
+    <div class="q-head"><span class="badge-lvl">Nivel ${curLevel}</span><span class="badge-sc">${oScore}/${oData.length}</span></div>
+    <div class="prog-wrap"><div class="prog" style="width:${pct}%"></div></div>
+    <p style="font-size:13px;color:#888;margin-bottom:.875rem">Toca las palabras en el orden correcto para formar la frase:</p>
+    <div class="ord-answer" id="oa"><span style="font-size:12px;color:#aaa">Tu frase aparecerá aquí...</span></div>
+    <div class="ord-words" id="ow">${wordBtns}</div>
+    <div class="btns-row"><button class="next-btn" onclick="checkOrder()">Comprobar</button><button class="check-btn" onclick="clearOrder()">Borrar todo</button></div>
+    <div id="ofb"></div><div id="on"></div>`;
+}
+function addWord(w,idx){
+  if(oAnswered)return;
+  oAnswer.push(w);
+  document.getElementById('ow'+idx).classList.add('used');
+  renderOrderAnswer();
+}
+function clearOrder(){
+  if(oAnswered)return;
+  oAnswer=[];
+  document.querySelectorAll('.ord-word').forEach(b=>b.classList.remove('used'));
+  renderOrderAnswer();
+}
+function renderOrderAnswer(){
+  const oa=document.getElementById('oa');
+  if(!oAnswer.length){oa.innerHTML='<span style="font-size:12px;color:#aaa">Tu frase aparecerá aquí...</span>';return;}
+  oa.innerHTML=oAnswer.map((w,i)=>`<span class="ord-chip" onclick="removeWord(${i})">${w} ✕</span>`).join('');
+}
+function removeWord(i){
+  if(oAnswered)return;
+  const removed=oAnswer.splice(i,1)[0];
+  document.querySelectorAll('.ord-word').forEach(b=>{if(b.textContent===removed&&b.classList.contains('used')){b.classList.remove('used');return;}});
+  renderOrderAnswer();
+}
+function checkOrder(){
+  if(oAnswered||!oAnswer.length)return;oAnswered=true;
+  const ans=oData[oIdx].ans,attempt=oAnswer.join(' ');
+  const ok=attempt.toLowerCase()===ans.toLowerCase();
+  if(ok)oScore++;
+  document.getElementById('ofb').innerHTML=`<div class="fb ${ok?'ok':'fail'}" style="margin-top:.75rem"><strong>${ok?'¡Perfecto!':'Orden correcto:'}</strong> ${ok?'':ans}</div>`;
+  document.getElementById('on').innerHTML=`<button class="next-btn" onclick="nextOrder()">Siguiente →</button>`;
+}
+function nextOrder(){oIdx++;oAnswered=false;renderOrder();}
+function renderOrderResult(){
+  const pct=Math.round(oScore/oData.length*100),pts=oScore*10;addScore(pts,'Ordenar',curLevel);
+  document.getElementById('gameArea').innerHTML=`<div class="result-box"><div class="big-num">${pct}%</div><p>${oScore} de ${oData.length} · +${pts} pts</p><button class="restart-btn" onclick="startOrder()">🔄 De nuevo</button></div>`;
+}
+
+function startDialog(){
+  dData=DB.dialog[curLevel];dTurn=0;dScore=0;renderDialog();
+}
+function renderDialog(){
+  if(dTurn>=dData.turns.length){renderDialogResult();return;}
+  const t=dData.turns[dTurn];
+  let history='';
+  for(let i=0;i<dTurn;i++){
+    const prev=dData.turns[i];
+    history+=`<div class="dial-msg a"><strong>${prev.speaker}:</strong> ${prev.msg}</div>`;
+    history+=`<div class="dial-msg b">${prev.opts[prev.ok]}</div>`;
+  }
+  const opts=t.opts.map((o,i)=>`<button class="dial-opt" onclick="ansDialog(${i})">${o}</button>`).join('');
+  document.getElementById('gameArea').innerHTML=`
+    <div class="dial-scene"><p>📍 ${dData.scene}</p><strong>${dData.ctx}</strong></div>
+    <div class="dial-msgs">${history}<div class="dial-msg a"><strong>${t.speaker}:</strong> ${t.msg}</div></div>
+    <div class="dial-opts">${opts}</div>
+    <div id="dfb"></div><div id="dn"></div>`;
+}
+function ansDialog(i){
+  const t=dData.turns[dTurn];
+  document.querySelectorAll('.dial-opt').forEach((b,idx)=>{b.disabled=true;if(idx===t.ok)b.classList.add('ok');else if(idx===i)b.classList.add('fail');});
+  const ok=i===t.ok;if(ok)dScore++;
+  document.getElementById('dfb').innerHTML=`<div class="fb ${ok?'ok':'fail'}" style="margin-top:.75rem"><strong>${ok?'¡Muy bien!':'Mejor opción: '+t.opts[t.ok]}</strong><br><span style="font-size:12px">${t.exp}</span></div>`;
+  document.getElementById('dn').innerHTML=`<button class="next-btn" onclick="nextDialog()">${dTurn<dData.turns.length-1?'Continuar':'Ver resultado'} →</button>`;
+}
+function nextDialog(){dTurn++;renderDialog();}
+function renderDialogResult(){
+  const pct=Math.round(dScore/dData.turns.length*100),pts=dScore*15;addScore(pts,'Diálogo',curLevel);
+  document.getElementById('gameArea').innerHTML=`<div class="result-box"><div class="big-num">${pct}%</div><p>${dScore} de ${dData.turns.length} respuestas correctas · +${pts} pts</p><button class="restart-btn" onclick="startDialog()">🔄 De nuevo</button></div>`;
+}
+
+function startDictado(){
+  dictData=[...DB.dictado[curLevel]].sort(()=>Math.random()-0.5);
+  dictIdx=0;dictScore=0;dictAnswered=false;renderDictado();
+}
+function speak(txt,rate){
+  if(!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(txt);
+  u.lang='es-ES';u.rate=rate||0.85;
+  speechSynthesis.speak(u);
+}
+function renderDictado(){
+  if(dictIdx>=dictData.length){renderDictadoResult();return;}
+  const txt=dictData[dictIdx],pct=Math.round(dictIdx/dictData.length*100);
+  document.getElementById('gameArea').innerHTML=`
+    <div class="q-head"><span class="badge-lvl">Nivel ${curLevel}</span><span class="badge-sc">${dictScore}/${dictData.length}</span></div>
+    <div class="prog-wrap"><div class="prog" style="width:${pct}%"></div></div>
+    <p style="font-size:13px;color:#888;margin-bottom:1rem">Escucha con atención y escribe exactamente lo que oyes:</p>
+    <div class="btns-row" style="margin-bottom:1rem">
+      <button class="play-btn" onclick="speak(dictData[dictIdx])">▶ Escuchar</button>
+      <button class="play-btn slow" onclick="speak(dictData[dictIdx],0.6)">▶ Lento</button>
+    </div>
+    <input class="dict-inp" id="di" placeholder="Escribe la frase aquí..." autocomplete="off" onkeydown="if(event.key==='Enter')checkDictado()">
+    <div class="btns-row"><button class="next-btn" onclick="checkDictado()">Comprobar</button></div>
+    <div class="dict-reveal" id="dr">${txt}</div>
+    <div id="dfb2"></div><div id="dn2"></div>`;
+  setTimeout(()=>speak(txt),500);
+}
+function normalize(s){return s.toLowerCase().trim().replace(/[¿?¡!.,;:]/g,'').replace(/\s+/g,' ');}
+function checkDictado(){
+  if(dictAnswered)return;dictAnswered=true;
+  const val=document.getElementById('di').value;
+  const ans=dictData[dictIdx];
+  document.getElementById('di').disabled=true;
+  document.getElementById('dr').style.display='block';
+  const nVal=normalize(val),nAns=normalize(ans.normalize('NFD').replace(/[\u0300-\u036f]/g,''));
+  const ok=nVal===nAns;
+  if(ok)dictScore++;
+  document.getElementById('dfb2').innerHTML=`<div class="fb ${ok?'ok':'fail'}" style="margin-top:.75rem"><strong>${ok?'¡Perfecto! Escritura correcta.':'Revisa la frase correcta arriba.'}</strong></div>`;
+  document.getElementById('dn2').innerHTML=`<button class="next-btn" onclick="nextDictado()">Siguiente →</button>`;
+}
+function nextDictado(){dictIdx++;dictAnswered=false;renderDictado();}
+function renderDictadoResult(){
+  const pct=Math.round(dictScore/dictData.length*100),pts=dictScore*12;addScore(pts,'Dictado',curLevel);
+  document.getElementById('gameArea').innerHTML=`<div class="result-box"><div class="big-num">${pct}%</div><p>${dictScore} de ${dictData.length} correctas · +${pts} pts</p><button class="restart-btn" onclick="startDictado()">🔄 De nuevo</button></div>`;
+}
+</script>
+</body>
+</html>
